@@ -1,0 +1,82 @@
+============================================
+  HOW TO RUN SENTINEL — Simple Steps
+============================================
+
+
+--- OPTION 1: WITH DOCKER (Easiest) ---
+
+Step 1: Copy the example env file
+    cp .env.example .env
+
+Step 2: Open .env and paste your OpenAI API key
+    OPENAI_API_KEY=sk-your-actual-key-here
+
+Step 3: Start everything
+    make up
+
+Step 4: Open in browser
+    Gateway  → http://localhost:8000
+    API Docs → http://localhost:8000/docs
+    Admin UI → http://localhost:3001
+
+Step 5: To stop
+    make down
+
+
+--- OPTION 2: WITHOUT DOCKER (Local) ---
+
+Step 1: Install Python dependencies
+    pip install -r requirements.txt
+
+Step 2: Install Admin UI dependencies
+    cd admin-ui
+    npm install
+    cd ..
+
+Step 3: Start Redis (pick one)
+    docker run -d --name sentinel-redis -p 6379:6379 redis:7.4-alpine
+        OR
+    brew install redis && brew services start redis
+
+Step 4: Set your environment variables
+    export OPENAI_API_KEY="sk-your-key-here"
+    export SENTINEL_CONFIG="config/default.yaml"
+
+Step 5: Start the gateway
+    make dev-gateway
+
+Step 6: (Optional) Start Admin UI in another terminal
+    make dev-ui
+
+
+--- TEST IT ---
+
+    python examples/client_example.py
+
+    OR use curl:
+
+    curl http://localhost:8000/v1/chat/completions \
+      -H "Authorization: Bearer sk-sentinel-dev-0000" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "model": "gpt-4o-mini",
+        "messages": [{"role": "user", "content": "Hello!"}],
+        "temperature": 0
+      }'
+
+
+--- RUN TESTS ---
+
+    make test
+
+
+--- USEFUL COMMANDS ---
+
+    make up            Start everything (Docker)
+    make down          Stop everything (Docker)
+    make logs          View logs (Docker)
+    make restart       Restart gateway (Docker)
+    make dev-gateway   Run gateway locally with hot-reload
+    make dev-ui        Run admin UI locally
+    make install       Install all dependencies
+    make test          Run tests
