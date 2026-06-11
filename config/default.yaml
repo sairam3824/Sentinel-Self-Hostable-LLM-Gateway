@@ -38,11 +38,6 @@ backends:
     timeout: 60
 
 routes:
-  - name: "default"
-    match_models: ["gpt-4o", "gpt-4o-mini", "gpt-3.5-turbo"]
-    backends:
-      - backend: openai
-        model: null          # pass through original model name
   - name: "fallback-to-local"
     match_models: ["gpt-4o-mini"]
     backends:
@@ -50,6 +45,11 @@ routes:
         model: "gpt-4o-mini"
       - backend: ollama
         model: "qwen2.5:7b"
+  - name: "default"
+    match_models: ["gpt-4o", "gpt-4o-mini", "gpt-3.5-turbo"]
+    backends:
+      - backend: openai
+        model: null          # pass through original model name
 
 pricing:
   gpt-4o:
