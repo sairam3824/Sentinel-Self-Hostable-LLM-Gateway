@@ -1,0 +1,28 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+.env.*
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.pytest_cache/
+.coverage
+dist/
+build/
+*.egg-info/
+
+# Admin UI
+admin-ui/node_modules/
+admin-ui/.next/
+admin-ui/.env.local
+
+# Models cache (large)
+sentence_transformers_cache/
+.cache/
+
+# Editor
+.DS_Store
+.idea/
+.vscode/
