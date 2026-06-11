@@ -1,0 +1,69 @@
+sentinel:
+  host: "0.0.0.0"
+  port: 8000
+  log_level: "info"
+  pii_redaction: false
+
+redis:
+  url: "redis://redis:6379"
+
+database:
+  url: "sqlite:///./sentinel.db"
+
+cache:
+  enabled: true
+  similarity_threshold: 0.92
+  max_temperature: 0.3        # only cache requests at or below this temperature
+  ttl_seconds: 3600
+  max_entries: 10000
+
+virtual_keys:
+  - key: "sk-sentinel-dev-0000"
+    name: "dev-default"
+    rpm_limit: 60
+    tpm_limit: 100000
+  - key: "sk-sentinel-admin-0001"
+    name: "admin"
+    rpm_limit: 200
+    tpm_limit: 500000
+
+backends:
+  openai:
+    base_url: "https://api.openai.com/v1"
+    api_key_env: "OPENAI_API_KEY"
+    timeout: 30
+  ollama:
+    base_url: "http://host.docker.internal:11434/v1"
+    api_key_env: ""
+    timeout: 60
+
+routes:
+  - name: "default"
+    match_models: ["gpt-4o", "gpt-4o-mini", "gpt-3.5-turbo"]
+    backends:
+      - backend: openai
+        model: null          # pass through original model name
+  - name: "fallback-to-local"
+    match_models: ["gpt-4o-mini"]
+    backends:
+      - backend: openai
+        model: "gpt-4o-mini"
+      - backend: ollama
+        model: "qwen2.5:7b"
+
+pricing:
+  gpt-4o:
+    input_per_1m: 2.50
+    output_per_1m: 10.00
+  gpt-4o-mini:
+    input_per_1m: 0.15
+    output_per_1m: 0.60
+  gpt-3.5-turbo:
+    input_per_1m: 0.50
+    output_per_1m: 1.50
+  qwen2.5:7b:
+    input_per_1m: 0.00
+    output_per_1m: 0.00
+  llama3.2:
+    input_per_1m: 0.00
+    output_per_1m: 0.00
